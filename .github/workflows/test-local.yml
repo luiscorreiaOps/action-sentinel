@@ -1,0 +1,17 @@
+name: 'Test Local Action'
+on:
+  pull_request:
+
+jobs:
+  sentinel-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      # Este passo executa a Action do seu diretório atual
+      - name: Run Sentinel Locally
+        uses: ./
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: 'TODO:'
+          fail-on-error: false
