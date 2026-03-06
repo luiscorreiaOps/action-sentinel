@@ -3,35 +3,24 @@ on:
   push:
     branches:
       - main
-      - 'releases/*'
   pull_request:
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          python-version: '3.11'
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Check Format & Lint
         run: |
-          # Adicionaremos eslint/prettier se necessário, por ora apenas build e teste
-          npm run test
-
-      - name: Build
-        run: npm run build
-
-      - name: Verify dist/ is updated
+          pip install -r app/requirements.txt
+        
+      - name: Run Tests
         run: |
-          if [ -n "$(git status --porcelain dist/)" ]; then
-            echo "Erro: A pasta dist/ não está sincronizada com src/. Execute 'npm run build' e comite as mudanças."
-            exit 1
-          fi
+          export PYTHONPATH=$PYTHONPATH:$(pwd)/app
+          pytest app/tests/

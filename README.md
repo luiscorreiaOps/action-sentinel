@@ -1,51 +1,50 @@
-# 🛡️ PR Sentinel Action
+# GitHub Action: PR Sentinel
 
-Uma GitHub Action construída com **TypeScript** para análise automática de Pull Requests. Este projeto demonstra conhecimentos avançados em automação de CI/CD, integração com a API do GitHub e boas práticas de desenvolvimento de Actions.
+Action desenvolvida  para analise automatizada de arquivos em Pull Requests. O objetivo principal e identificar padroes definidos pelo usuario e reportar ocorrencias diretamente no fluxo de revisao do GitHub.
 
-## 🚀 Funcionalidades
+## Estrutura do Repositorio
 
-- **Análise em Tempo Real**: Varre arquivos alterados no PR em busca de padrões (ex: `TODO:`, `FIXME:`, ou palavras sensíveis).
-- **Interação Automática**: Comenta diretamente no Pull Request listando as ocorrências encontradas.
-- **Fail Fast**: Opção para falhar o Check do PR caso itens pendentes sejam encontrados.
-- **Segurança**: Utiliza o `GITHUB_TOKEN` de forma segura para interações autenticadas.
+A arquitetura do projeto separa a definicao da Action de sua implementacao tecnica em camadas:
 
-## 🛠️ Como Usar
+- **action.yml**: Manifesto da Action (docker-based).
+- **Dockerfile**: Especificacao do ambiente de execucao isolado.
+- **app/**: Ambiente de execucao.
+  - `src/`: Core da aplicacao e logica de analise.
+  - `tests/`: Suite de testes unitarios.
+- **.github/workflows/**: Workflows de CI para validacao automatica da Action.
 
-Adicione o seguinte passo ao seu workflow de CI (ex: `.github/workflows/quality.yml`):
+## Estrategia
 
-```yaml
-name: Quality Check
-on: [pull_request]
+O projeto adota uma abordagem de testes para garantir a confiabilidade do processo:
 
-jobs:
-  sentinel:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: seu-usuario/pr-sentinel-action@v1
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          pattern: 'TODO:'
-          fail-on-error: true
+1. **Testes Unitarios**: Localizados em `app/tests/`, utilizam pytest para validar a logica de scan de forma isolada, sem dependencia de rede.
+   - Execucao: `export PYTHONPATH=$PYTHONPATH:$(pwd)/app && pytest app/tests/`
+2. **Validacao de Integracao Local**: Com o script `test-local.sh` para simulacao do ambiente de execucao do GitHub Actions em container Docker.
+3. **Continuous Integration**: Pipeline automatizado que valida a suite de testes a cada submissao.
+
+## Execucao Local
+
+### Validacao de Fluxo (Mock)
+```bash
+chmod +x test-local.sh
+./test-local.sh
 ```
+*O retorno esperado e o log de execucao da ferramenta tentando a comunicacao com a API do GitHub (erros de autenticacao ou 404 sao esperados em ambiente local).*
 
-## ⚙️ Inputs e Outputs
+```bash
+act pull_request -j sentinel-test -e event.json
+```
+### Inputs
 
-| Input | Descrição | Obrigatório | Padrão |
-|-------|-----------|-------------|---------|
-| `github-token` | Token para API (GITHUB_TOKEN) | Sim | N/A |
-| `pattern` | Regex de busca | Não | `TODO:` |
-| `fail-on-error` | Falha a action se encontrar algo | Não | `false` |
+| Nome | Descricao | Padrao |
+|------|-----------|---------|
+| `github-token` | Token de acesso a API
+| `pattern` | Expressao regular para busca de padroes | `TODO:` |
+| `fail-on-error` | Interrompe o workflow se encontrar itens | `false` |
 
-| Output | Descrição |
-|--------|-----------|
-| `total-matches` | Número total de ocorrências encontradas |
-| `results` | Lista detalhada em JSON |
+### Outputs
 
-## 🏗️ Desenvolvimento Local
-
-1. Instale as dependências: `npm install`
-2. Execute os testes: `npm test`
-3. Gere o build final: `npm run build` (necessário antes de comitar mudanças na lógica)
-
----
-*Este projeto foi desenvolvido para fins de demonstração técnica.*
+| Nome | Descricao |
+|------|-----------|
+| `total-matches` | Contagem total de ocorrencias encontradas |
+| `results` | Objeto JSON com os detalhes da analise |

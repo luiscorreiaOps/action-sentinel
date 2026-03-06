@@ -1,5 +1,5 @@
 name: 'PR Sentinel Action'
-description: 'Analisa Pull Requests em busca de TODOs pendentes ou palavras sensíveis e comenta no PR.'
+description: 'Analisa Pull Requests em busca de padroes definidos e comenta no PR.'
 author: 'Seu Nome'
 
 inputs:
@@ -7,24 +7,20 @@ inputs:
     description: 'Token do GitHub (GITHUB_TOKEN) para interagir com o Pull Request.'
     required: true
   fail-on-error:
-    description: 'Se verdadeiro, falha a execução se encontrar itens pendentes.'
+    description: 'Interrompe o workflow se encontrar itens'
     required: false
     default: 'false'
   pattern:
-    description: 'Regex para busca de padrões nos arquivos.'
+    description: 'Expressao regular para busca'
     required: false
     default: 'TODO:'
 
 outputs:
   total-matches:
-    description: 'Número total de padrões encontrados.'
+    description: 'Contagem total de ocorrencias encontradas'
   results:
-    description: 'Resumo da análise em JSON.'
+    description: 'Objeto JSON com os detalhes da analise'
 
 runs:
-  using: 'node20'
-  main: 'dist/index.js'
-
-branding:
-  icon: 'shield'
-  color: 'blue'
+  using: 'docker'
+  image: 'Dockerfile'

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+event.json
+test-local.sh
+.env
+*.log
+.DS_Store
